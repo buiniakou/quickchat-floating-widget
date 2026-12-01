@@ -1,0 +1,4 @@
+# Keep repo-only files out of `git archive` plugin ZIPs.
+.gitattributes export-ignore
+.gitignore export-ignore
+README.md export-ignore

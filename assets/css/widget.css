@@ -28,19 +28,25 @@
 .qcw_widget {
 	--qcw_button: 56px;
 	--qcw_action: 48px;
-	--qcw_bottom: max(20px, calc(env(safe-area-inset-bottom, 0px) + 10px));
-	--qcw_side: 20px;
+	--qcw_offset_x: 20px;
+	--qcw_offset_y: 20px;
+	--qcw_bottom: calc(var(--qcw_offset_y) + env(safe-area-inset-bottom, 0px));
+	--qcw_side: var(--qcw_offset_x);
 	position: fixed;
 	bottom: var(--qcw_bottom);
-	right: max(var(--qcw_side), calc(env(safe-area-inset-right, 0px) + 10px));
+	right: calc(var(--qcw_side) + env(safe-area-inset-right, 0px));
 	z-index: 99990;
 	width: var(--qcw_button);
 	height: var(--qcw_button);
 }
 
+.qcw_widget.qcw_has_label {
+	width: auto;
+}
+
 .qcw_widget.qcw_left {
 	right: auto;
-	left: max(var(--qcw_side), calc(env(safe-area-inset-left, 0px) + 10px));
+	left: calc(var(--qcw_side) + env(safe-area-inset-left, 0px));
 }
 
 .qcw_widget.qcw_small {
@@ -100,9 +106,54 @@
 	box-shadow: var(--qcw_shadow);
 }
 
-.qcw_launcher span {
+.qcw_widget.qcw_has_label .qcw_launcher {
+	width: auto;
+	min-width: var(--qcw_button);
+	padding-inline: calc(var(--qcw_button) * 0.3);
+}
+
+.qcw_launcher > span {
 	grid-area: 1 / 1;
 	transition: opacity 160ms ease, transform 160ms ease;
+}
+
+.qcw_launcher_idle {
+	display: inline-flex;
+	align-items: center;
+	gap: 9px;
+}
+
+.qcw_right .qcw_launcher_idle {
+	flex-direction: row-reverse;
+}
+
+.qcw_launcher_text {
+	max-width: 220px;
+	overflow: hidden;
+	font-size: 15px;
+	font-weight: 650;
+	line-height: 1.2;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+}
+
+/* Shapes: a circle grows into a pill when the launcher has a label. */
+.qcw_widget.qcw_shape_circle .qcw_launcher,
+.qcw_widget.qcw_shape_circle .qcw_channel {
+	border-radius: 999px;
+}
+
+.qcw_widget.qcw_shape_rounded .qcw_launcher {
+	border-radius: calc(var(--qcw_button) * 0.3);
+}
+
+.qcw_widget.qcw_shape_rounded .qcw_channel {
+	border-radius: calc(var(--qcw_action) * 0.3);
+}
+
+.qcw_widget.qcw_shape_square .qcw_launcher,
+.qcw_widget.qcw_shape_square .qcw_channel {
+	border-radius: 6px;
 }
 
 .qcw_launcher .qcw_launcher_close,
@@ -116,7 +167,7 @@
 	transform: scale(1);
 }
 
-.qcw_pulse .qcw_launcher::after {
+.qcw_anim_pulse.qcw_animate .qcw_launcher::after {
 	content: "";
 	position: absolute;
 	inset: 0;
@@ -131,6 +182,17 @@
 	0% { opacity: 0; transform: scale(1); }
 	18% { opacity: 0.4; }
 	90%, 100% { opacity: 0; transform: scale(1.33); }
+}
+
+.qcw_anim_bounce.qcw_animate .qcw_launcher {
+	animation: qcw_bounce 1.6s 0.6s 3;
+}
+
+@keyframes qcw_bounce {
+	0%, 45%, 100% { transform: translateY(0); }
+	12% { transform: translateY(-10px); }
+	24% { transform: translateY(0); }
+	34% { transform: translateY(-4px); }
 }
 
 .qcw_bubble {
@@ -247,6 +309,22 @@
 	margin-inline: calc((var(--qcw_button) - var(--qcw_action)) / 2);
 	border: 1px solid var(--qcw_border);
 	box-shadow: var(--qcw_shadow);
+	transition: transform 150ms ease, background-color 150ms ease, color 150ms ease;
+}
+
+.qcw_widget.qcw_channels_brand .qcw_channel {
+	border-color: transparent;
+	background: var(--qcw_brand);
+	color: var(--qcw_contrast);
+}
+
+.qcw_widget .qcw_channel:hover {
+	transform: scale(1.06);
+}
+
+.qcw_widget.qcw_flat .qcw_launcher,
+.qcw_widget.qcw_flat .qcw_channel {
+	box-shadow: none;
 }
 
 .qcw_expanded .qcw_channel {
@@ -383,8 +461,8 @@
 
 @media (max-width: 767px) {
 	.qcw_widget {
-		--qcw_side: 14px;
-		--qcw_bottom: max(14px, calc(env(safe-area-inset-bottom, 0px) + 8px));
+		--qcw_side: calc(var(--qcw_offset_x) * 0.7);
+		--qcw_bottom: calc(var(--qcw_offset_y) * 0.7 + env(safe-area-inset-bottom, 0px));
 		--qcw_button: 52px;
 		--qcw_action: 46px;
 	}

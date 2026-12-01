@@ -26,6 +26,65 @@ function qcw_channels() {
 }
 
 /**
+ * Return the icons the launcher button can use, default first.
+ *
+ * @return array<string, string>
+ */
+function qcw_launcher_icons() {
+	return array(
+		'chat'      => __( 'Chat', 'quickchat-floating-widget' ),
+		'chat_dots' => __( 'Typing', 'quickchat-floating-widget' ),
+		'sms'       => __( 'Message', 'quickchat-floating-widget' ),
+		'headset'   => __( 'Support', 'quickchat-floating-widget' ),
+		'help'      => __( 'Help', 'quickchat-floating-widget' ),
+		'whatsapp'  => __( 'WhatsApp', 'quickchat-floating-widget' ),
+		'phone'     => __( 'Phone', 'quickchat-floating-widget' ),
+		'email'     => __( 'Email', 'quickchat-floating-widget' ),
+	);
+}
+
+/**
+ * Return a checkbox value, or a default when the field was not submitted.
+ *
+ * @param array  $values Source values.
+ * @param string $key Field name.
+ * @param bool   $fallback Value used when the field is missing.
+ * @return bool
+ */
+function qcw_bool( $values, $key, $fallback ) {
+	return isset( $values[ $key ] ) ? in_array( $values[ $key ], array( '1', 1, true ), true ) : $fallback;
+}
+
+/**
+ * Return an integer within a range, or a default.
+ *
+ * @param array  $values Source values.
+ * @param string $key Field name.
+ * @param int    $fallback Default value.
+ * @param int    $min Minimum value.
+ * @param int    $max Maximum value.
+ * @return int
+ */
+function qcw_int( $values, $key, $fallback, $min, $max ) {
+	$value = filter_var( $values[ $key ] ?? null, FILTER_VALIDATE_INT, array( 'options' => array( 'min_range' => $min, 'max_range' => $max ) ) );
+	return false === $value ? $fallback : $value;
+}
+
+/**
+ * Validate a HEX color and expand the three-digit form.
+ *
+ * @param string $value Candidate color.
+ * @return string Six-digit HEX color, or an empty string.
+ */
+function qcw_hex_color( $value ) {
+	$color = (string) sanitize_hex_color( $value );
+	if ( 4 === strlen( $color ) ) {
+		$color = '#' . $color[1] . $color[1] . $color[2] . $color[2] . $color[3] . $color[3];
+	}
+	return strtolower( $color );
+}
+
+/**
  * Get saved settings with defaults for missing fields.
  *
  * @return array
@@ -78,21 +137,31 @@ function qcw_normalize_settings( $input ) {
 		$options['channels'][ $key ] = array(
 			'enabled' => isset( $entry['enabled'] ) && in_array( $entry['enabled'], array( '1', 1, true ), true ),
 			'target'  => $normalized,
-			'label'   => sanitize_text_field( qcw_string( $entry, 'label' ) ),
+			'label'   => mb_substr( sanitize_text_field( qcw_string( $entry, 'label' ) ), 0, 80 ),
 			'order'   => false === $priority ? $order : $priority,
 		);
 	}
 
 	$options['whatsapp_message'] = str_replace( array( "\r\n", "\r" ), "\n", sanitize_textarea_field( qcw_string( $input, 'whatsapp_message' ) ) );
-	$options['color']            = sanitize_hex_color( qcw_string( $input, 'color' ) ) ?: '#134e61';
-	if ( 4 === strlen( $options['color'] ) ) {
-		$hex              = substr( $options['color'], 1 );
-		$options['color'] = '#' . $hex[0] . $hex[0] . $hex[1] . $hex[1] . $hex[2] . $hex[2];
-	}
+	$options['color']            = qcw_hex_color( qcw_string( $input, 'color' ) ) ?: '#134e61';
+	// An empty icon color means "pick black or white automatically".
+	$options['icon_color']       = 'auto' === qcw_string( $input, 'icon_color_mode' ) ? '' : qcw_hex_color( qcw_string( $input, 'icon_color' ) );
 	$options['position']         = qcw_choice( qcw_string( $input, 'position' ), array( 'right', 'left' ) );
 	$options['size']             = qcw_choice( qcw_string( $input, 'size' ), array( 'medium', 'small', 'large' ) );
-	$options['greeting']         = isset( $input['greeting'] ) ? sanitize_text_field( qcw_string( $input, 'greeting' ) ) : __( 'Chat with us!', 'quickchat-floating-widget' );
-	$options['pulse']            = isset( $input['pulse'] ) && in_array( $input['pulse'], array( '1', 1, true ), true );
+	$options['shape']            = qcw_choice( qcw_string( $input, 'shape' ), array( 'circle', 'rounded', 'square' ) );
+	$options['launcher_icon']    = qcw_choice( qcw_string( $input, 'launcher_icon' ), array_keys( qcw_launcher_icons() ) );
+	$options['launcher_label']   = mb_substr( sanitize_text_field( qcw_string( $input, 'launcher_label' ) ), 0, 30 );
+	$options['channel_style']    = qcw_choice( qcw_string( $input, 'channel_style' ), array( 'light', 'brand' ) );
+	$options['shadow']           = qcw_bool( $input, 'shadow', true );
+	$options['offset_x']         = qcw_int( $input, 'offset_x', 20, 0, 200 );
+	$options['offset_y']         = qcw_int( $input, 'offset_y', 20, 0, 300 );
+	$options['greeting']         = isset( $input['greeting'] ) ? mb_substr( sanitize_text_field( qcw_string( $input, 'greeting' ) ), 0, 80 ) : __( 'Chat with us!', 'quickchat-floating-widget' );
+
+	// Version 1.0 stored a single "pulse" checkbox instead of an animation choice.
+	$animation            = qcw_string( $input, 'animation' );
+	$animation            = '' === $animation && qcw_bool( $input, 'pulse', false ) ? 'pulse' : $animation;
+	$options['animation'] = qcw_choice( $animation, array( 'none', 'pulse', 'bounce' ) );
+
 	$options['device']           = qcw_choice( qcw_string( $input, 'device' ), array( 'both', 'desktop', 'mobile' ) );
 	$options['schedule']         = qcw_choice( qcw_string( $input, 'schedule' ), array( 'off', 'hide', 'badge' ) );
 	$options['start']            = qcw_time( qcw_string( $input, 'start' ), '09:00' );
@@ -157,7 +226,7 @@ function qcw_normalize_target( $channel, $value ) {
 			$hosts = array(
 				'messenger' => array( 'm.me', 'www.m.me' ),
 				'instagram' => array( 'instagram.com', 'www.instagram.com' ),
-				'telegram'  => array( 't.me', 'www.t.me', 'telegram.me' ),
+				'telegram'  => array( 't.me', 'www.t.me', 'telegram.me', 'www.telegram.me' ),
 			);
 
 			if ( preg_match( '~\A(?:https?://|[^/]+/)~i', $value ) ) {

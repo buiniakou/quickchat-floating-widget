@@ -37,7 +37,7 @@
 		menu.toggleAttribute('inert', !open);
 		widget.classList.toggle('qcw_expanded', open);
 		if (open) {
-			widget.classList.remove('qcw_pulse');
+			widget.classList.remove('qcw_animate');
 		}
 	}
 

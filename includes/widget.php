@@ -7,6 +7,8 @@
 
 defined( 'ABSPATH' ) || exit;
 
+require_once __DIR__ . '/appearance.php';
+
 add_action( 'wp_enqueue_scripts', 'qcw_enqueue_widget' );
 add_action( 'wp_footer', 'qcw_render_widget', 15 );
 
@@ -67,27 +69,6 @@ function qcw_enqueue_widget() {
 	wp_enqueue_script( 'qcw_widget', plugins_url( 'assets/js/widget.js', QCW_FILE ), array(), QCW_VERSION, true );
 }
 
-/**
- * Pick black or white based on the button color's relative luminance.
- *
- * @param string $color Sanitized HEX color.
- * @return string
- */
-function qcw_contrast_color( $color ) {
-	$hex = substr( $color, 1 );
-
-	$linear = array_map(
-		static function ( $pair ) {
-			$value = hexdec( $pair ) / 255;
-			return $value <= 0.04045 ? $value / 12.92 : ( ( $value + 0.055 ) / 1.055 ) ** 2.4;
-		},
-		str_split( $hex, 2 )
-	);
-
-	$luminance = $linear[0] * 0.2126 + $linear[1] * 0.7152 + $linear[2] * 0.0722;
-	return $luminance > 0.179 ? '#000000' : '#ffffff';
-}
-
 /** Print the widget and, when enabled, the contact dialog. */
 function qcw_render_widget() {
 	$config = qcw_widget_config();
@@ -97,12 +78,8 @@ function qcw_render_widget() {
 
 	require_once __DIR__ . '/icons.php';
 
-	$classes = array( 'qcw_widget', 'qcw_' . $config['position'], 'qcw_' . $config['size'] );
-	if ( $config['pulse'] ) {
-		$classes[] = 'qcw_pulse';
-	}
-
-	$style = '--qcw_brand:' . $config['color'] . ';--qcw_contrast:' . qcw_contrast_color( $config['color'] );
+	$classes = qcw_widget_classes( $config );
+	$style   = qcw_widget_style( $config );
 	?>
 	<aside id="qcw_widget" class="<?php echo esc_attr( implode( ' ', $classes ) ); ?>" style="<?php echo esc_attr( $style ); ?>"
 		aria-label="<?php esc_attr_e( 'Contact options', 'quickchat-floating-widget' ); ?>"
@@ -118,7 +95,12 @@ function qcw_render_widget() {
 			aria-label="<?php esc_attr_e( 'Open contact options', 'quickchat-floating-widget' ); ?>"
 			data-open-label="<?php esc_attr_e( 'Open contact options', 'quickchat-floating-widget' ); ?>"
 			data-close-label="<?php esc_attr_e( 'Close contact options', 'quickchat-floating-widget' ); ?>">
-			<span class="qcw_launcher_idle"><?php qcw_icon( 'chat' ); ?></span>
+			<span class="qcw_launcher_idle">
+				<?php qcw_icon( $config['launcher_icon'] ); ?>
+				<?php if ( '' !== $config['launcher_label'] ) : ?>
+					<span class="qcw_launcher_text"><?php echo esc_html( $config['launcher_label'] ); ?></span>
+				<?php endif; ?>
+			</span>
 			<span class="qcw_launcher_close"><?php qcw_icon( 'close' ); ?></span>
 		</button>
 		<div class="qcw_bubble">
