@@ -410,7 +410,8 @@ function qcw_render_settings() {
 							</div>
 							<fieldset class="qcw_row">
 								<legend><?php esc_html_e( 'Channel buttons', 'quickchat-floating-widget' ); ?></legend>
-								<?php qcw_admin_segmented( 'channel_style', $options['channel_style'], array( 'light' => __( 'White', 'quickchat-floating-widget' ), 'brand' => __( 'Brand color', 'quickchat-floating-widget' ) ) ); ?>
+								<div><?php qcw_admin_segmented( 'channel_style', $options['channel_style'], array( 'light' => __( 'White', 'quickchat-floating-widget' ), 'real' => __( 'Real app colors', 'quickchat-floating-widget' ), 'brand' => __( 'Your brand color', 'quickchat-floating-widget' ) ) ); ?>
+								<p class="description"><?php esc_html_e( 'White tints the app logos in their own colors. Real app colors fills each button with its app color; phone, SMS, email and the form get standard colors.', 'quickchat-floating-widget' ); ?></p></div>
 							</fieldset>
 							<div class="qcw_row">
 								<span class="qcw_row_label"><?php esc_html_e( 'Shadow', 'quickchat-floating-widget' ); ?></span>
@@ -572,7 +573,7 @@ function qcw_render_preview( $options ) {
 				<ul class="qcw_menu">
 					<?php foreach ( $order as $key => $channel ) : ?>
 						<li data-channel="<?php echo esc_attr( $key ); ?>"<?php echo $channel['enabled'] ? '' : ' hidden'; ?>>
-							<span class="qcw_control qcw_channel">
+							<span class="qcw_control qcw_channel qcw_ch_<?php echo esc_attr( $key ); ?>">
 								<?php qcw_icon( $key ); ?>
 								<span class="qcw_tooltip"><?php echo esc_html( '' !== $channel['label'] ? $channel['label'] : qcw_channels()[ $key ] ); ?></span>
 							</span>

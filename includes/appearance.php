@@ -49,9 +49,7 @@ function qcw_widget_classes( $config ) {
 	if ( '' !== $config['launcher_label'] ) {
 		$classes[] = 'qcw_has_label';
 	}
-	if ( 'brand' === $config['channel_style'] ) {
-		$classes[] = 'qcw_channels_brand';
-	}
+	$classes[] = 'qcw_channels_' . $config['channel_style'];
 	if ( ! $config['shadow'] ) {
 		$classes[] = 'qcw_flat';
 	}

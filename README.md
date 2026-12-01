@@ -14,7 +14,7 @@ A lightweight WordPress plugin that adds a floating contact button with a menu o
 | --- | --- |
 | Channels | Enable, destination, tooltip label and display order for each channel; prefilled WhatsApp message |
 | Launcher button | 8 icons, optional text label (pill button), round / soft square / square shape, 3 sizes, pulse or bounce attention effect |
-| Colors | Brand color, automatic or custom icon color, white or brand-colored channel buttons, optional shadow |
+| Colors | Brand color, automatic or custom icon color, white, real app color or brand-colored channel buttons, optional shadow |
 | Position | Bottom left or right, adjustable side and bottom distance (scaled to 70% on phones) |
 | Display rules | Desktop / mobile / all devices, daily business hours with timezone (hide outside hours or show an Online/Offline badge), excluded page IDs |
 | Contact form | Emails the site's administration address with the visitor as Reply-To; nonce, honeypot and rate limit (5 messages per IP per 10 minutes) |
@@ -49,6 +49,10 @@ includes/icons.php         Inline SVG icons
 ```
 
 ## Changelog
+
+### 1.2.0
+- New icon set: official WhatsApp, Messenger, Instagram and Telegram logos (from Simple Icons, CC0) and solid icons for everything else.
+- Channel buttons can use real app colors. White buttons now show the app logos in their own colors.
 
 ### 1.1.0
 - Redesigned settings screen with tabs, channel cards, toggle switches and a live preview.

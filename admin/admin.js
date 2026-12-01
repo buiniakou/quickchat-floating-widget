@@ -140,7 +140,7 @@
 		setVariant('qcw_', value('position'), ['left', 'right']);
 		setVariant('qcw_', value('size'), ['small', 'medium', 'large']);
 		setVariant('qcw_shape_', value('shape'), ['circle', 'rounded', 'square']);
-		preview.classList.toggle('qcw_channels_brand', value('channel_style') === 'brand');
+		setVariant('qcw_channels_', value('channel_style'), ['light', 'brand', 'real']);
 		preview.classList.toggle('qcw_flat', value('shadow') !== '1');
 
 		const animation = value('animation');

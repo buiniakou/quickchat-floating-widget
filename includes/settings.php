@@ -151,7 +151,7 @@ function qcw_normalize_settings( $input ) {
 	$options['shape']            = qcw_choice( qcw_string( $input, 'shape' ), array( 'circle', 'rounded', 'square' ) );
 	$options['launcher_icon']    = qcw_choice( qcw_string( $input, 'launcher_icon' ), array_keys( qcw_launcher_icons() ) );
 	$options['launcher_label']   = mb_substr( sanitize_text_field( qcw_string( $input, 'launcher_label' ) ), 0, 30 );
-	$options['channel_style']    = qcw_choice( qcw_string( $input, 'channel_style' ), array( 'light', 'brand' ) );
+	$options['channel_style']    = qcw_choice( qcw_string( $input, 'channel_style' ), array( 'light', 'brand', 'real' ) );
 	$options['shadow']           = qcw_bool( $input, 'shadow', true );
 	$options['offset_x']         = qcw_int( $input, 'offset_x', 20, 0, 200 );
 	$options['offset_y']         = qcw_int( $input, 'offset_y', 20, 0, 300 );

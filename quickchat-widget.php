@@ -3,7 +3,7 @@
  * Plugin Name: QuickChat Floating Widget
  * Plugin URI: https://github.com/buiniakou/quickchat-floating-widget
  * Description: A lightweight floating contact menu with selectable channels, a contact form and business hours.
- * Version: 1.1.0
+ * Version: 1.2.0
  * Requires at least: 6.3
  * Requires PHP: 7.4
  * Author: Yahor Buiniakou
@@ -16,7 +16,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'QCW_VERSION', '1.1.0' );
+define( 'QCW_VERSION', '1.2.0' );
 define( 'QCW_FILE', __FILE__ );
 define( 'QCW_AUTHOR', 'Yahor Buiniakou' );
 define( 'QCW_AUTHOR_URI', 'https://github.com/buiniakou' );

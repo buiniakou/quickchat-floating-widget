@@ -115,7 +115,7 @@ function qcw_render_widget() {
 			<?php foreach ( $config['channels'] as $key => $channel ) : ?>
 				<li>
 					<?php if ( 'form' === $key ) : ?>
-						<button type="button" class="qcw_control qcw_channel qcw_form_trigger" aria-haspopup="dialog" aria-controls="qcw_dialog" aria-label="<?php echo esc_attr( $channel['label'] ); ?>">
+						<button type="button" class="qcw_control qcw_channel qcw_ch_form qcw_form_trigger" aria-haspopup="dialog" aria-controls="qcw_dialog" aria-label="<?php echo esc_attr( $channel['label'] ); ?>">
 							<?php qcw_icon( $key ); ?>
 							<span class="qcw_tooltip" aria-hidden="true"><?php echo esc_html( $channel['label'] ); ?></span>
 						</button>
@@ -128,7 +128,7 @@ function qcw_render_widget() {
 							$query = '?text=' . rawurlencode( $config['whatsapp_message'] );
 						}
 						?>
-						<a class="qcw_control qcw_channel" aria-label="<?php echo esc_attr( $channel['label'] ); ?>" href="<?php echo esc_attr( $url . $query ); ?>">
+						<a class="qcw_control qcw_channel qcw_ch_<?php echo esc_attr( $key ); ?>" aria-label="<?php echo esc_attr( $channel['label'] ); ?>" href="<?php echo esc_attr( $url . $query ); ?>">
 							<?php qcw_icon( $key ); ?>
 							<span class="qcw_tooltip" aria-hidden="true"><?php echo esc_html( $channel['label'] ); ?></span>
 						</a>

@@ -322,6 +322,32 @@
 	transform: scale(1.06);
 }
 
+/* White buttons: app logos keep their own colors until hovered. */
+.qcw_widget.qcw_channels_light .qcw_ch_whatsapp:not(:hover):not(:focus-visible) { color: #1fa855; }
+.qcw_widget.qcw_channels_light .qcw_ch_messenger:not(:hover):not(:focus-visible) { color: #0866ff; }
+.qcw_widget.qcw_channels_light .qcw_ch_instagram:not(:hover):not(:focus-visible) { color: #d62976; }
+.qcw_widget.qcw_channels_light .qcw_ch_telegram:not(:hover):not(:focus-visible) { color: #229ed9; }
+
+/* Real app colors: each button uses its service's color with a white icon. */
+.qcw_widget.qcw_channels_real .qcw_channel {
+	--qcw_app: var(--qcw_brand);
+	border-color: transparent;
+	background: var(--qcw_app);
+	color: #fff;
+}
+
+.qcw_widget.qcw_channels_real .qcw_channel.qcw_ch_whatsapp { --qcw_app: #25d366; }
+.qcw_widget.qcw_channels_real .qcw_channel.qcw_ch_messenger { --qcw_app: #0866ff; }
+.qcw_widget.qcw_channels_real .qcw_channel.qcw_ch_telegram { --qcw_app: #229ed9; }
+.qcw_widget.qcw_channels_real .qcw_channel.qcw_ch_phone { --qcw_app: #16a34a; }
+.qcw_widget.qcw_channels_real .qcw_channel.qcw_ch_sms { --qcw_app: #2563eb; }
+.qcw_widget.qcw_channels_real .qcw_channel.qcw_ch_email { --qcw_app: #ea4335; }
+.qcw_widget.qcw_channels_real .qcw_channel.qcw_ch_form { --qcw_app: #475569; }
+
+.qcw_widget.qcw_channels_real .qcw_channel.qcw_ch_instagram {
+	background: radial-gradient(circle at 30% 107%, #fdf497 0%, #fdf497 5%, #fd5949 45%, #d6249f 60%, #285aeb 90%);
+}
+
 .qcw_widget.qcw_flat .qcw_launcher,
 .qcw_widget.qcw_flat .qcw_channel {
 	box-shadow: none;
@@ -331,8 +357,8 @@
 	pointer-events: auto;
 }
 
-.qcw_widget .qcw_channel:hover,
-.qcw_widget .qcw_channel:focus-visible {
+.qcw_widget:not(.qcw_channels_real) .qcw_channel:hover,
+.qcw_widget:not(.qcw_channels_real) .qcw_channel:focus-visible {
 	background: var(--qcw_brand);
 	color: var(--qcw_contrast);
 }
