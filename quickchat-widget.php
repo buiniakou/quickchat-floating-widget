@@ -8,6 +8,7 @@
  * Requires PHP: 7.4
  * Author: Yahor Buiniakou
  * Author URI: https://github.com/buiniakou
+ * License: GPL-2.0-or-later
  * Text Domain: quickchat-floating-widget
  *
  * @package QuickChatFloatingWidget

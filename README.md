@@ -2,7 +2,7 @@
 
 A lightweight WordPress plugin that adds a floating contact button with a menu of channels: WhatsApp, phone, SMS, email, Facebook Messenger, Instagram, Telegram and a built-in contact form. It supports business hours, device targeting and page exclusions.
 
-**Developed by [Yahor Buiniakou](https://github.com/buiniakou).**
+**Developed by [Yahor Buiniakou](https://github.com/buiniakou).** License: GPL-2.0-or-later.
 
 - No external services, fonts or libraries: one stylesheet, one vanilla JS file and inline SVG icons.
 - Works with page caching. The contact form fetches a fresh nonce when it is submitted, and business hours are checked in the visitor's browser.
