@@ -225,7 +225,11 @@ function qcw_render_settings() {
 		'channels' => __( 'Channels', 'quickchat-floating-widget' ),
 		'design'   => __( 'Button & design', 'quickchat-floating-widget' ),
 		'rules'    => __( 'Display rules', 'quickchat-floating-widget' ),
+		'stats'    => __( 'Clicks', 'quickchat-floating-widget' ),
 	);
+	// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only report range.
+	$days = (int) ( $_GET['qcw_days'] ?? 30 );
+	$days = in_array( $days, array( 7, 30, 90, 365 ), true ) ? $days : 30;
 	?>
 	<div class="wrap qcw_admin">
 		<header class="qcw_admin_header">
@@ -258,6 +262,10 @@ function qcw_render_settings() {
 			<?php endif; ?>
 		</header>
 		<hr class="wp-header-end">
+		<?php // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Display-only flag after the reset redirect. ?>
+		<?php if ( isset( $_GET['qcw_reset'] ) ) : ?>
+			<div class="notice notice-success is-dismissible"><p><?php esc_html_e( 'Click counts were reset.', 'quickchat-floating-widget' ); ?></p></div>
+		<?php endif; ?>
 
 		<form method="post" action="<?php echo esc_url( admin_url( 'options.php' ) ); ?>" class="qcw_admin_form">
 			<?php settings_fields( 'qcw_settings_group' ); ?>
@@ -515,6 +523,48 @@ function qcw_render_settings() {
 						</div>
 					</section>
 
+					<section class="qcw_panel" id="qcw_panel_stats" role="tabpanel" aria-labelledby="qcw_tab_stats">
+						<div class="qcw_panel_intro">
+							<h2><?php esc_html_e( 'Clicks', 'quickchat-floating-widget' ); ?></h2>
+							<p><?php esc_html_e( 'See which contact options visitors use. Counts are anonymous daily totals; no personal data or cookies are stored.', 'quickchat-floating-widget' ); ?></p>
+						</div>
+
+						<div class="qcw_card">
+							<h3><?php esc_html_e( 'Tracking', 'quickchat-floating-widget' ); ?></h3>
+							<div class="qcw_row">
+								<span class="qcw_row_label"><?php esc_html_e( 'On this site', 'quickchat-floating-widget' ); ?></span>
+								<?php qcw_admin_switch( 'qcw_settings[track_clicks]', $options['track_clicks'], __( 'Count widget opens, channel clicks and sent messages', 'quickchat-floating-widget' ), true ); ?>
+							</div>
+							<div class="qcw_row">
+								<span class="qcw_row_label"><?php esc_html_e( 'Google Analytics', 'quickchat-floating-widget' ); ?></span>
+								<div>
+									<?php qcw_admin_switch( 'qcw_settings[ga_events]', $options['ga_events'], __( 'Send events to GA4 or Google Tag Manager', 'quickchat-floating-widget' ), true ); ?>
+									<p class="description"><?php esc_html_e( 'Uses the site’s existing gtag.js or dataLayer, if there is one. Events: quickchat_open, quickchat_click (with quickchat_channel) and quickchat_form_sent.', 'quickchat-floating-widget' ); ?></p>
+								</div>
+							</div>
+						</div>
+
+						<div class="qcw_card">
+							<div class="qcw_stats_head">
+								<h3><?php esc_html_e( 'Report', 'quickchat-floating-widget' ); ?></h3>
+								<nav class="qcw_ranges" aria-label="<?php esc_attr_e( 'Date range', 'quickchat-floating-widget' ); ?>">
+									<?php foreach ( array( 7, 30, 90, 365 ) as $range ) : ?>
+										<a href="<?php echo esc_url( add_query_arg( 'qcw_days', $range, admin_url( 'options-general.php?page=qcw_settings' ) ) . '#stats' ); ?>" <?php echo $range === $days ? 'aria-current="true"' : ''; ?>>
+											<?php
+											/* translators: %d: number of days. */
+											echo esc_html( sprintf( _n( '%d day', '%d days', $range, 'quickchat-floating-widget' ), $range ) );
+											?>
+										</a>
+									<?php endforeach; ?>
+								</nav>
+							</div>
+							<?php qcw_render_stats( $days ); ?>
+							<p class="qcw_stats_reset">
+								<button type="submit" form="qcw_reset_form" class="button-link button-link-delete"><?php esc_html_e( 'Reset all counts', 'quickchat-floating-widget' ); ?></button>
+							</p>
+						</div>
+					</section>
+
 					<div class="qcw_savebar">
 						<?php submit_button( __( 'Save changes', 'quickchat-floating-widget' ), 'primary', 'submit', false ); ?>
 						<span class="qcw_dirty" hidden><?php esc_html_e( 'You have unsaved changes', 'quickchat-floating-widget' ); ?></span>
@@ -525,6 +575,10 @@ function qcw_render_settings() {
 					<?php qcw_render_preview( $options ); ?>
 				</aside>
 			</div>
+		</form>
+		<form id="qcw_reset_form" method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" onsubmit="return confirm('<?php echo esc_js( __( 'Delete all QuickChat click counts? This cannot be undone.', 'quickchat-floating-widget' ) ); ?>');">
+			<input type="hidden" name="action" value="qcw_reset_stats">
+			<?php wp_nonce_field( 'qcw_reset_stats' ); ?>
 		</form>
 	</div>
 	<?php

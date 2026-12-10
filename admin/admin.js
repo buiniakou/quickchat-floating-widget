@@ -27,6 +27,8 @@
 	const storageKey = 'qcw_settings_tab';
 
 	function selectTab(name, focus) {
+		// The live preview is irrelevant on the Clicks report, so give it the full width.
+		root.classList.toggle('qcw_on_stats', name === 'stats');
 		tabs.forEach((tab) => {
 			const active = tab.dataset.tab === name;
 			tab.setAttribute('aria-selected', String(active));
@@ -53,6 +55,11 @@
 			initial = tabs.some((tab) => tab.dataset.tab === saved) ? saved : initial;
 		} catch {
 			// Ignore.
+		}
+		// Links such as the dashboard's "Full report" open a tab by hash.
+		const hashTab = window.location.hash.slice(1);
+		if (tabs.some((tab) => tab.dataset.tab === hashTab)) {
+			initial = hashTab;
 		}
 		// Settings errors point at channels, so show that tab after a failed save.
 		if (document.querySelector('[id^="setting-error-qcw_invalid_"]')) {

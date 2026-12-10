@@ -629,3 +629,30 @@ fieldset.qcw_row > :not(legend) {
 .qcw_credit_card p {
 	margin: 2px 0 0;
 }
+
+/* Clicks report ---------------------------------------------------------- */
+.qcw_stats_head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.qcw_ranges { display: inline-flex; gap: 2px; padding: 3px; background: var(--qcw_a_soft); border-radius: 8px; }
+.qcw_ranges a { padding: 4px 10px; border-radius: 6px; text-decoration: none; color: var(--qcw_a_muted); font-size: 13px; }
+.qcw_ranges a[aria-current="true"] { background: #fff; color: var(--qcw_a_ink); box-shadow: 0 1px 2px rgba(0, 0, 0, .08); }
+.qcw_stat_tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 14px 0; }
+.qcw_stat_tiles div { background: var(--qcw_a_soft); border-radius: 10px; padding: 12px 14px; }
+.qcw_stat_tiles strong { display: block; font-size: 24px; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.qcw_stat_tiles span { color: var(--qcw_a_muted); font-size: 12px; }
+.qcw_stat_chart { display: flex; align-items: flex-end; gap: 2px; height: 90px; padding-bottom: 1px; border-bottom: 1px solid var(--qcw_a_line); margin-bottom: 16px; }
+.qcw_stat_chart span { flex: 1; min-height: 1px; background: var(--qcw_a_accent); border-radius: 2px 2px 0 0; opacity: .85; }
+.qcw_stat_chart span:hover { opacity: 1; }
+.qcw_stat_bars { margin: 0; }
+.qcw_stat_bars li { display: grid; grid-template-columns: 150px 1fr 48px; gap: 12px; align-items: center; margin: 0 0 8px; }
+.qcw_stat_bar { height: 8px; background: var(--qcw_a_soft); border-radius: 4px; overflow: hidden; }
+.qcw_stat_bar span { display: block; height: 100%; background: var(--qcw_a_accent); border-radius: 4px; }
+.qcw_stat_num { text-align: right; font-variant-numeric: tabular-nums; }
+.qcw_stat_empty { color: var(--qcw_a_muted); }
+.qcw_stats_reset { margin: 16px 0 0; }
+@media (max-width: 600px) {
+	.qcw_stat_tiles { grid-template-columns: 1fr; }
+	.qcw_stat_bars li { grid-template-columns: 100px 1fr 40px; }
+}
+
+.qcw_admin.qcw_on_stats .qcw_admin_layout { grid-template-columns: minmax(0, 1fr); }
+.qcw_admin.qcw_on_stats .qcw_admin_side { display: none; }

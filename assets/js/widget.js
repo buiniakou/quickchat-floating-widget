@@ -11,7 +11,7 @@
 	const badge = widget.querySelector('.qcw_badge');
 	const dialog = document.getElementById('qcw_dialog');
 	const mobile = window.matchMedia('(max-width: 767px)');
-	const { device, schedule, start, end, timezone } = widget.dataset;
+	const { device, schedule, start, end, timezone, track, ga } = widget.dataset;
 	const offset = /^([+-])(\d{2}):(\d{2})$/.exec(timezone);
 	let formatter;
 	let clockTimer;
@@ -83,8 +83,41 @@
 		}
 	}
 
+	/**
+	 * Count an event on the site (anonymous daily totals) and, when enabled,
+	 * send it to Google Analytics through gtag or the GTM dataLayer.
+	 */
+	function qcw_track(event, count = true) {
+		if (track && count) {
+			const body = new URLSearchParams({ action: 'qcw_track', event });
+			if (!navigator.sendBeacon?.(track, body)) {
+				fetch(track, { method: 'POST', body, keepalive: true, credentials: 'omit' }).catch(() => {});
+			}
+		}
+		if (ga) {
+			const name = event === 'open' ? 'quickchat_open' : event === 'form_sent' ? 'quickchat_form_sent' : 'quickchat_click';
+			const params = event === 'open' || event === 'form_sent' ? {} : { quickchat_channel: event };
+			if (typeof window.gtag === 'function') {
+				window.gtag('event', name, params);
+			} else if (Array.isArray(window.dataLayer)) {
+				window.dataLayer.push({ event: name, ...params });
+			}
+		}
+	}
+
 	launcher.addEventListener('click', () => {
-		qcw_set_menu(launcher.getAttribute('aria-expanded') !== 'true');
+		const open = launcher.getAttribute('aria-expanded') !== 'true';
+		qcw_set_menu(open);
+		if (open) {
+			qcw_track('open');
+		}
+	});
+
+	menu.addEventListener('click', (event) => {
+		const link = event.target.closest('[data-channel]');
+		if (link) {
+			qcw_track(link.dataset.channel);
+		}
 	});
 
 	document.addEventListener('keydown', (event) => {
@@ -120,6 +153,7 @@
 	let sending = false;
 
 	trigger.addEventListener('click', () => {
+		qcw_track('form');
 		if (!dialog.open) {
 			dialog.showModal();
 		}
@@ -173,6 +207,8 @@
 
 			form.reset();
 			status.textContent = result.message;
+			// Sent forms are counted on the server, so this only reaches analytics.
+			qcw_track('form_sent', false);
 		} catch (error) {
 			status.textContent = error.constructor === Error ? error.message : form.dataset.error;
 			status.classList.add('qcw_error');

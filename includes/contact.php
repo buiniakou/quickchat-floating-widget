@@ -114,5 +114,8 @@ function qcw_send_contact() {
 		wp_send_json_error( array( 'message' => __( 'Your message could not be sent. Please try again.', 'quickchat-floating-widget' ) ), 500 );
 	}
 
+	if ( qcw_settings()['track_clicks'] ) {
+		qcw_stats_record( 'form_sent' );
+	}
 	wp_send_json_success( $success );
 }

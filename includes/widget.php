@@ -87,7 +87,14 @@ function qcw_render_widget() {
 		data-schedule="<?php echo esc_attr( $config['schedule'] ); ?>"
 		data-start="<?php echo esc_attr( $config['start'] ); ?>"
 		data-end="<?php echo esc_attr( $config['end'] ); ?>"
-		data-timezone="<?php echo esc_attr( $config['timezone'] ?: wp_timezone_string() ); ?>" hidden>
+		data-timezone="<?php echo esc_attr( $config['timezone'] ?: wp_timezone_string() ); ?>"
+		<?php if ( $config['track_clicks'] ) : ?>
+			data-track="<?php echo esc_url( admin_url( 'admin-ajax.php' ) ); ?>"
+		<?php endif; ?>
+		<?php if ( $config['ga_events'] ) : ?>
+			data-ga="1"
+		<?php endif; ?>
+		hidden>
 		<button type="button" class="qcw_control qcw_launcher" aria-expanded="false" aria-controls="qcw_channels"
 			<?php if ( 'badge' === $config['schedule'] ) : ?>
 				aria-describedby="qcw_badge"
@@ -128,7 +135,7 @@ function qcw_render_widget() {
 							$query = '?text=' . rawurlencode( $config['whatsapp_message'] );
 						}
 						?>
-						<a class="qcw_control qcw_channel qcw_ch_<?php echo esc_attr( $key ); ?>" aria-label="<?php echo esc_attr( $channel['label'] ); ?>" href="<?php echo esc_attr( $url . $query ); ?>">
+						<a class="qcw_control qcw_channel qcw_ch_<?php echo esc_attr( $key ); ?>" data-channel="<?php echo esc_attr( $key ); ?>" aria-label="<?php echo esc_attr( $channel['label'] ); ?>" href="<?php echo esc_attr( $url . $query ); ?>">
 							<?php qcw_icon( $key ); ?>
 							<span class="qcw_tooltip" aria-hidden="true"><?php echo esc_html( $channel['label'] ); ?></span>
 						</a>

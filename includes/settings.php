@@ -182,6 +182,9 @@ function qcw_normalize_settings( $input ) {
 	}
 
 	$options['excluded'] = array_values( array_unique( $options['excluded'] ) );
+
+	$options['track_clicks'] = qcw_bool( $input, 'track_clicks', true );
+	$options['ga_events']    = qcw_bool( $input, 'ga_events', true );
 	return $options;
 }
 
